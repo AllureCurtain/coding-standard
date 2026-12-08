@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Replace the setup & check steps below with your project's runtime and commands.
+      # Ensure the job name (`ci`) matches the required status check in GitHub branch protection.
+      - name: Setup runtime
+        run: echo "Configure Node/Bun/Python/Go/Rust setup action here"
+
+      - name: Install dependencies
+        run: echo "Replace with install command (e.g. pnpm install --frozen-lockfile)"
+
+      - name: Lint and type check
+        run: echo "Replace with lint + typecheck command"
+
+      - name: Run tests
+        run: echo "Replace with test command"

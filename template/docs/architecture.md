@@ -15,8 +15,8 @@ Browser → frontend (<framework>) → backend API (<framework>) → database (<
 
 ## Frontend/backend boundary
 
-- Communication: <REST / GraphQL>; contract in `<backend/openapi.yaml>`
-- Frontend types are generated from OpenAPI: `<command>`; hand-written API types are forbidden
+- Communication: <REST / GraphQL / RPC>; contract in `<backend/openapi.yaml>` or shared schema package
+- Frontend types are generated from OpenAPI (`<command>`) or imported directly from shared schemas; hand-written API types are forbidden
 
 ## Auth and permissions
 

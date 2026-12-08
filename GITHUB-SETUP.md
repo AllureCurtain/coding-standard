@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 仓库可见性 | Settings → General → Danger Zone | public。私有免费账号**没有**分支保护，且 Actions 按分钟计费；public 后两者都免费 |
 | 分支保护 | Settings → Branches → Add rule | 分支名 `main`，勾选下面四项 |
-| └ Require a pull request | | 强制所有改动走 PR，禁止直推 main |
+| └ Require a pull request | | 强制所有改动走 PR，禁止直推 main（**solo 仓库切勿勾选 Require approvals**，否则自己无法合并 PR） |
 | └ Require status checks | | 勾选 CI job 名（**必须和 workflow 里的 job name 完全一致**，先让 CI 跑一次名字才会出现在候选列表里） |
 | └ Require branches up to date | | 合并前要求分支基于最新 main |
 | └ （可选）Require linear history | | 只在全部走 squash/rebase merge 时开；用 merge commit 就别开 |
@@ -68,12 +68,12 @@ gh api repos/{owner}/{repo}/branches/main/protection                    # 查分
 - [ ] 仓库设为 public（或确认付费计划支持私有分支保护）
 - [ ] Description + topics 填好
 - [ ] LICENSE 文件就位且署名正确
-- [ ] main 分支保护：PR 必走 + CI 检查必过 + 分支需最新
+- [ ] main 分支保护：PR 必走（solo 不勾 Require approvals）+ CI 检查必过 + 分支需最新
 - [ ] 自动删分支已打开
 - [ ] 合并方式只保留一种
 - [ ] CI 跑过一次，确认 job 名与保护规则一致
 - [ ] workflow 引用的 secrets/vars 已配置（或确认用默认值可接受）
-- [ ] `.github/` 模板就位（`template/` 自带；不走 issue 的 solo 项目可删）
+- [ ] `.github/` 模板与 `workflows/ci.yml` 就位（`template/` 自带；不走 issue 的 solo 项目可只保留 PR 模板和 CI）
 - [ ] （可选）SECURITY.md、YAML issue 表单、Discussions
 ```
 

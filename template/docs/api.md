@@ -1,6 +1,6 @@
 # API conventions
 
-Field definitions for each endpoint are authoritative in `<backend/openapi.yaml>`; this file only records general conventions.
+Field definitions for each endpoint are authoritative in `<backend/openapi.yaml>` (or the shared Zod/RPC schema package in a same-language TS monorepo); this file only records general conventions.
 
 ## Basics
 
@@ -38,7 +38,7 @@ Failure:
 
 ## Change process
 
-1. Change the OpenAPI file
-2. Regenerate frontend types
+1. Change the OpenAPI file (or shared Zod/RPC schema)
+2. Regenerate frontend types (if using OpenAPI codegen)
 3. Change the backend implementation, add tests
 4. Change the frontend callers

@@ -17,6 +17,6 @@ src/
 
 - Server data via <TanStack Query>, global UI state via <Zustand>; never mixed
 - API calls go through `src/api/` only; components never fetch directly
-- API types are generated from OpenAPI; hand-written ones are forbidden
+- API types are generated from OpenAPI (or imported from the shared schema package in a TS monorepo); hand-written API types are forbidden
 - Styles use only the tokens in DESIGN.md
 - <others>

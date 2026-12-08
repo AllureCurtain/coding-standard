@@ -1,6 +1,6 @@
 # Design rules
 
-Concrete token values live in `<frontend/src/styles/tokens.ts>`; this file only records usage rules.
+Concrete token values live in the stylesheet/token entry (`<frontend/src/styles/tokens.css>`, Tailwind `@theme` block, or `<tokens.ts>`); this file only records usage rules.
 
 ## Colors
 

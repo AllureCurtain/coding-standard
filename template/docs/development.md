@@ -10,6 +10,10 @@
 <install dependencies, copy .env.example, initialize the database>
 ```
 
+## Worktree setup
+
+New git worktrees do not copy gitignored files (`.env`) or installed dependencies. After running `git worktree add .worktrees/<slug> -b <type>/<slug>`, copy or symlink the root `.env` and run the install command before starting services or tests.
+
 ## Branch naming
 
 The branch naming policy lives in the root AGENTS.md ("Branch naming" section) — follow it exactly. Do not duplicate the rules here.
@@ -48,7 +52,7 @@ Before committing, confirm:
 
 - [ ] Branch name matches the branch naming policy in AGENTS.md, and the PR links its issue in the title or body where applicable
 - [ ] Lint, type check and all tests pass
-- [ ] Interface changed: OpenAPI, frontend types, frontend and backend all in sync
+- [ ] Interface changed: contract (OpenAPI or shared schemas), frontend types, frontend and backend all in sync
 - [ ] Table structure changed: a migration exists and can be rolled back
 - [ ] UI changed: loading, empty and error states all checked
 - [ ] Related docs updated (see the doc update rules in AGENTS.md)

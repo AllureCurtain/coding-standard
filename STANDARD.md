@@ -16,7 +16,7 @@
 | `DESIGN.md` | AI + 人 | 视觉规则：颜色、字体、间距、组件状态、响应式、无障碍 | 组件实现代码 |
 | `docs/product.md` | AI + 人 | 产品行为：角色、计费规则、页面和功能边界 | 技术实现、接口字段 |
 | `docs/architecture.md` | AI + 人 | 模块划分、数据流、前后端边界、认证、部署 | 接口字段明细、表结构明细 |
-| `docs/api.md` | AI + 人 | 接口通用约定：鉴权、错误格式、分页、版本 | 每个接口的字段（以 OpenAPI 为准） |
+| `docs/api.md` | AI + 人 | 接口通用约定：鉴权、错误格式、分页、版本 | 每个接口的字段（以 OpenAPI 或共享 Schema 为准） |
 | `docs/decisions.md` | AI + 人 | 技术决策：日期、决定、原因、否决的方案 | 实现细节 |
 | `docs/development.md` | AI + 人 | 环境搭建、环境变量、完整命令、测试策略、回归清单、发布流程 | 架构说明 |
 | `docs/user-guide.md` | 人 | 面向使用者的功能说明和操作步骤 | 技术实现 |
@@ -36,10 +36,10 @@
 
 | 信息 | 唯一来源 | 其他地方的做法 |
 | --- | --- | --- |
-| 接口字段 | OpenAPI 文件（如 `backend/openapi.yaml`） | `docs/api.md` 只写通用约定 |
+| 接口字段 | 跨语言项目：OpenAPI 文件（如 `backend/openapi.yaml`）；同语言 TS Monorepo：共享 Zod Schema / RPC（或代码导出的 OpenAPI） | `docs/api.md` 只写通用约定 |
 | 产品行为 | `docs/product.md` | `README.md` 和 `docs/user-guide.md` 只做摘要或操作说明 |
 | 表结构 | migration 文件 | `architecture.md` 只列核心实体和关系 |
-| 设计 token | 代码里的 token 文件（如 `frontend/src/styles/tokens.ts`） | `DESIGN.md` 写使用规则，并链接到 token 文件 |
+| 设计 token | 样式入口或 token 文件（如 `frontend/src/styles/tokens.css`、Tailwind `@theme` 或 `tokens.ts`） | `DESIGN.md` 写使用规则，并链接到对应文件 |
 | 环境变量 | `.env.example` | `development.md` 说明含义 |
 | 完整命令 | `docs/development.md` | `AGENTS.md` 只列 4 到 6 个最常用的 |
 | 分支命名、worktree 流程 | 项目根 `AGENTS.md` | `development.md` 等只引用，不重复规则正文 |
@@ -79,6 +79,7 @@
 - 仓库初始化阶段可以在一个专用 bootstrap 分支上完成仓库和文档初始设置；这个分支也必须遵循下面的分支命名规则。`main` 建立后，所有任务都必须使用 worktree。
 - 每个任务（issue/PR）新建一个 worktree：`git worktree add .worktrees/wallet-holds -b feat/wallet-holds`。一律基于最新的 `main` 创建——创建前先同步本地 main（`git pull`）。**禁止直接在 main 上提交代码**，main 只接收合并。
 - worktree 目录名使用不含 `/` 的任务 slug（通常与分支描述相同）；分支名仍然遵循下面的分支命名规则。
+- 新建 worktree 不会自动带入被 `.gitignore` 忽略的 `.env` 和依赖目录；切入后需先复制/软链根目录 `.env` 并安装依赖（建议提供 `scripts/new-worktree.sh` 自动化）。
 - 做完一个 PR 的最小功能点就 push、开 PR；PR 合并后这个 worktree 即可删除（`git worktree remove .worktrees/<任务名>`）。
 - 合并后同步本地 main 和 GitHub 的 main 到最新，保证下一个新建的 worktree 基于最新代码。
 - 一个 worktree 只挂一个任务；并行做多件事就开多个 worktree，不要在一个 worktree 里混两个不相干的改动。
@@ -112,6 +113,7 @@
 | 小脚本、工具 | `AGENTS.md`、`README.md` |
 | 单端中型项目 | 再加 `TODO.md`、`docs/architecture.md`、`docs/development.md`、`docs/decisions.md` |
 | 前后端项目 | 全套 |
+| Monorepo 项目 | 全套；子目录 `AGENTS.md` 按实际结构放置（如 `apps/web/`、`apps/server/`、`packages/*/`） |
 
 `docs/product.md` 只在产品有角色、计费、多主体流程时才需要；单用户工具类项目没有这些内容，功能边界写进 `docs/user-guide.md` 或 `README.md` 即可。
 

@@ -11,8 +11,8 @@
 ## Layout
 
 ```
-frontend/   Frontend; frontend-specific conventions in frontend/AGENTS.md
-backend/    Backend; backend-specific conventions in backend/AGENTS.md
+frontend/   Frontend; frontend-specific conventions in frontend/AGENTS.md (or apps/web/ in a monorepo)
+backend/    Backend; backend-specific conventions in backend/AGENTS.md (or apps/server/ in a monorepo)
 docs/       Project documentation
 ```
 
@@ -41,6 +41,7 @@ Issue-driven, one PR per minimal feature; once `main` exists, all task developme
 - During repository bootstrap, a dedicated bootstrap branch may be used for the initial repository and documentation setup. It still follows the branch naming policy below. Once `main` exists, all task work happens in worktrees.
 - One worktree per task, for example: `git worktree add .worktrees/wallet-holds -b feat/wallet-holds`, with `.worktrees/` in .gitignore. Use a slash-free task slug for the worktree directory; the branch name keeps its `/`.
 - Always create worktrees from the latest `main` (pull first). Never commit directly on main.
+- New worktrees do not carry ignored `.env` files or dependencies; copy/link root `.env` and install dependencies before running checks.
 - After a PR merges, remove its worktree and sync local and remote `main` to the latest.
 
 ### Branch naming
@@ -60,7 +61,7 @@ Write project documentation, code comments, UI copy, and commit messages in Engl
 
 ## Hard rules
 
-- Interface fields are authoritative in `<backend/openapi.yaml>`; change the contract first, then frontend and backend.
+- Interface fields are authoritative in the shared contract (`<backend/openapi.yaml>` for cross-language repos, or shared Zod/RPC schemas for same-language TS monorepos); change the contract first, then callers and handlers.
 - Database changes only through migrations; never edit table structures by hand.
 - Never commit `.env`; new environment variables update `.env.example` in the same change.
 - Tests never embed machine-specific values (absolute paths, drive letters, usernames, hostnames, IPs); use framework-provided temp directories or environment variable injection.
@@ -75,7 +76,7 @@ Write project documentation, code comments, UI copy, and commit messages in Engl
 | Starting any task | TODO.md |
 | Product behavior: roles, billing rules, pages | docs/product.md |
 | Module boundaries, data flow, new services | docs/architecture.md |
-| Interfaces | docs/api.md and the OpenAPI file |
+| Interfaces | docs/api.md and the API contract (OpenAPI or shared schemas) |
 | UI | DESIGN.md |
 | Environment, commands, tests, release | docs/development.md |
 | Changing the technical approach | docs/decisions.md |
@@ -86,7 +87,7 @@ Write project documentation, code comments, UI copy, and commit messages in Engl
 Documentation is updated in the same PR as the code:
 
 - Starting or finishing a task — and before ending a session: update TODO.md
-- Interface contract changed: update the OpenAPI file first, then docs/api.md if general conventions changed
+- Interface contract changed: update the OpenAPI file (or shared schema) first, then docs/api.md if general conventions changed
 - Product behavior changed (roles, billing, pages): update docs/product.md
 - Module boundaries or data flow changed: update docs/architecture.md
 - A technical decision made: append an entry to docs/decisions.md
