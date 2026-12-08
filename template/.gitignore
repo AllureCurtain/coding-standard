@@ -1,0 +1,17 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Development worktrees (all task development happens here)
+.worktrees/
+
+# Dependencies and build output — adjust to the project's stack
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+
+# Test coverage
+coverage/
