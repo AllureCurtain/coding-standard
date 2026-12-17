@@ -158,6 +158,7 @@
 
 - **Claude Code**：`~/.claude/CLAUDE.md` 与 `~/.claude/rules/*.md`（无 `paths:` 作用域的规则在会话启动时自动加载）
 - **Codex**：`~/.codex/AGENTS.md`
-- **Antigravity / Gemini**：`~/.gemini/GEMINI.md`
+- **Antigravity**：`~/.gemini/config/plugins/<name>/rules/AGENTS.md`（全局配置根目录为 `~/.gemini/config/`，插件默认自动启用）
+- **Gemini CLI（如单独使用）**：`~/.gemini/GEMINI.md`
 
-建议在个人机器上把跨项目通用规则集中维护在一处（如 `~/.config/agent-rules/`），再通过软链接或简短引用接到各 Agent 的全局入口，避免三端规则漂移。全局配置按机器各自维护，不进本仓库；本规范的唯一信息源是 GitHub 上的 `coding-standard` 仓库，各台机器通过 clone/pull 同步。
+建议在个人机器上把跨项目通用规则集中维护在一处（如 `~/.config/agent-rules/global.md`），再通过软链接分别接到各 Agent 的全局入口，避免三端规则漂移。全局配置按机器各自维护，不进本仓库；本规范的唯一信息源是 GitHub 上的 `coding-standard` 仓库，各台机器通过 clone/pull 同步。
