@@ -1,0 +1,9 @@
+# Worktrees (all task development happens here)
+.worktrees/
+
+# Local machine-only agent overrides (never commit; never create CLAUDE.local.md)
+AGENTS.local.md
+AGENTS.override.md
+
+# OS junk
+.DS_Store
