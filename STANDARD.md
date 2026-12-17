@@ -42,8 +42,8 @@
 | 设计 token | 样式入口或 token 文件（如 `frontend/src/styles/tokens.css`、Tailwind `@theme` 或 `tokens.ts`） | `DESIGN.md` 写使用规则，并链接到对应文件 |
 | 环境变量 | `.env.example` | `development.md` 说明含义 |
 | 完整命令 | `docs/development.md` | `AGENTS.md` 只列 4 到 6 个最常用的 |
-| 分支命名、worktree 流程 | 项目根 `AGENTS.md` | `development.md` 等只引用，不重复规则正文 |
-| 当前进度 | `TODO.md` | 不写进 Claude memory |
+| 分支命名、提交信息、worktree 流程 | 项目根 `AGENTS.md` | `development.md` 等只引用，不重复规则正文 |
+| 当前进度 | `TODO.md` | 不写进各 agent 的 memory |
 
 ## TODO.md 规则
 
@@ -79,7 +79,7 @@
 - 仓库初始化阶段可以在一个专用 bootstrap 分支上完成仓库和文档初始设置；这个分支也必须遵循下面的分支命名规则。`main` 建立后，所有任务都必须使用 worktree。
 - 每个任务（issue/PR）新建一个 worktree：`git worktree add .worktrees/wallet-holds -b feat/wallet-holds`。一律基于最新的 `main` 创建——创建前先同步本地 main（`git pull`）。**禁止直接在 main 上提交代码**，main 只接收合并。
 - worktree 目录名使用不含 `/` 的任务 slug（通常与分支描述相同）；分支名仍然遵循下面的分支命名规则。
-- 新建 worktree 不会自动带入被 `.gitignore` 忽略的 `.env` 和依赖目录；切入后需先复制/软链根目录 `.env` 并安装依赖（建议提供 `scripts/new-worktree.sh` 自动化）。
+- 新建 worktree 不会自动带入被 `.gitignore` 忽略的 `.env` 和依赖目录；切入后需先复制/软链根目录 `.env` 并安装依赖（`template/scripts/new-worktree.sh` 已提供通用自动化脚本，包含分支名校验、同步 `main`、建 worktree 与软链 `.env`）。
 - 做完一个 PR 的最小功能点就 push、开 PR；PR 合并后这个 worktree 即可删除（`git worktree remove .worktrees/<任务名>`）。
 - 合并后同步本地 main 和 GitHub 的 main 到最新，保证下一个新建的 worktree 基于最新代码。
 - 一个 worktree 只挂一个任务；并行做多件事就开多个 worktree，不要在一个 worktree 里混两个不相干的改动。
@@ -92,6 +92,24 @@
 - 描述写清楚交付结果，不用 `work`、`tmp`、`update` 之类无信息量的名称；issue 编号不写进分支名，用 `Closes #123` / `Refs #123` 关联。
 - 一个分支只对应一个 issue/PR；任务范围改变先改名或重新开分支。
 
+### 提交信息（Commit messages）
+
+规则的完整正文以 `template/AGENTS.md` 的 "Commit messages" 一节为准（进入项目后唯一来源是项目自己的根 `AGENTS.md`）。与默认 `rebase merge` 配套，每个 commit 都会直接进入 `main` 历史，要点：
+
+- 采用极简 Conventional Commits：`<type>[(scope)]: <summary>`，type 与分支命名共用同一套 9 个前缀（`feat`、`fix`、`docs`、`refactor`、`test`、`chore`、`build`、`ci`、`perf`），不维护两套词表。
+- 可选 `scope` 用小写 ASCII（如 `feat(auth): add token refresh`）；`summary` 用英文祈使句小写开头、≤ 72 字符、末尾不加句号。
+- 破坏性变更在 type/scope 后加 `!`（如 `feat(api)!: ...`），并在正文中用 `BREAKING CHANGE:` 脚注说明迁移方式。
+- 一个 commit 只做一处逻辑变更；改动原因不言自明时无需正文，否则在正文解释 *why*。
+- 提交信息与 PR 正文不附带任何 AI 或工具署名行（`Co-Authored-By`、`Generated with ...`、session trailer 等）。
+- `template/.github/workflows/git-conventions.yml` 提供零第三方依赖的 PR 自动化检查，开箱校验分支名与提交信息。
+
+## 版本与发布（按需）
+
+仅在项目对外发包、发二进制或有下游调用方时启用；纯内部项目或持续部署的应用可跳过。
+
+- 版本号遵循 SemVer（`vMAJOR.MINOR.PATCH`），由 Conventional Commits 决定升级位（`fix` → patch、`feat` → minor、`!` / `BREAKING CHANGE` → major）。
+- 对外发布时维护 `CHANGELOG.md`（Keep a Changelog 格式）或用 GitHub Releases 记录面向用户的变更；不把历史发布流水堆进 `TODO.md`。
+
 ## 测试中的路径与环境
 
 - 测试**绝不**写入本机的绝对路径、盘符、用户名、机器名、IP，或外部项目的内部路径/编号。写进仓库的一切都在公开范围，本机信息进了测试就等于泄露。
@@ -103,7 +121,7 @@
 ## 文档该不该提交
 
 - **提交**：`AGENTS.md`、`TODO.md`、`DESIGN.md`、docs/ 下的文档、README。这些是项目的共享事实，团队和 AI 都要读同一份，agents.md 规范的定位就是"给 agent 的 README"，开源项目普遍提交。
-- **不提交**：`.env` 等密钥类文件；个人偏好可以放 `AGENTS.local.md` 之类的本地文件并加入 `.gitignore`（agents.md 规范也是这么建议的）。本地笔记、草稿、溯源记录放 `local-notes/`，加进 `.git/info/exclude`——不写进 `.gitignore`，公开仓库的忽略列表里不留本地专属规则。
+- **不提交**：`.env` 等密钥类文件；本机/个人覆盖放 `AGENTS.override.md` 或 `AGENTS.local.md` 并加入 `.gitignore`（`template/.gitignore` 已内置；注意不要创建 `CLAUDE.local.md`，它会阻断 Claude Code 读取 `AGENTS.md`）。本地笔记、草稿、溯源记录放 `local-notes/`，加进 `.git/info/exclude`——不写进 `.gitignore`，公开仓库的忽略列表里不留本地专属规则。
 - **TODO.md 默认提交**：它是项目的共享进度日志（进行中/阻塞/最近完成），对协作者和后续会话的 AI 都有价值。如果某个项目把 TODO 当纯个人便签用，可以不提交，但默认提交。
 
 ## 分级
@@ -117,20 +135,29 @@
 
 `docs/product.md` 只在产品有角色、计费、多主体流程时才需要；单用户工具类项目没有这些内容，功能边界写进 `docs/user-guide.md` 或 `README.md` 即可。
 
-## AGENTS.md 与 Claude Code
+## AGENTS.md 与多 Agent 适配
 
-- 规则只写在 `AGENTS.md`，Claude Code 会自动读取它，不要再创建 `CLAUDE.md`。
-- 版本边界：AGENTS.md 支持在 Claude Code 2.1.277 首次引入，但 Bedrock、Vertex AI、LLM 网关等场景要到 2.1.281 才修复，实际可用边界以 **≥ 2.1.281** 为准。
-- 加载条件：只有当项目内（工作目录及上级）不存在 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 时才自动读 `AGENTS.md`。注意 `CLAUDE.local.md` 也会阻断 AGENTS.md 加载，所以不要创建它；用户级的 `~/.claude/CLAUDE.md` 不影响。
-- 子目录只有在需要额外约定时才创建专属的 `AGENTS.md`；它补充根目录规则，不重复全局规则。Claude Code 会从当前目录向上读取根目录的 `AGENTS.md`。
-- 根目录的 `AGENTS.md` 控制在 150 行以内，每次会话都会完整加载。
+本规范面向多 Agent 协作（Claude Code、Codex、Antigravity 及其他支持 `AGENTS.md` 规范的工具），核心原则是**单一入口、零副本**：
+
+- **唯一项目指令文件**：面向 AI 的项目规则只写在 `AGENTS.md`（及按需的子目录 `AGENTS.md`），不要在仓库内同时维护 `CLAUDE.md`、`GEMINI.md` 等平行副本，避免规则漂移。
+- **Codex**：原生按仓库根目录到当前工作目录的层级加载 `AGENTS.md`；本机临时覆盖支持 `AGENTS.override.md`（已加入 `.gitignore`）。
+- **Claude Code**：原生读取 `AGENTS.md`（需 ≥ 2.1.281），但前提是项目目录链中不存在 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`——三者任一存在都会阻断 `AGENTS.md` 加载，因此仓库内绝不创建这些文件（用户级的 `~/.claude/CLAUDE.md` 不受影响）。
+- **Antigravity（及 Gemini 系工具）**：原生读取 `AGENTS.md`。如某个旧工具链强制要求 `GEMINI.md`，**不得复制规则正文**，只放 1–2 行薄指针（例如 `Follow AGENTS.md in this directory.`），保持 `AGENTS.md` 为唯一信息源。
+- **仓库内共享 Skill**：项目自带的可复用 Agent Skill 统一放在 `.agents/skills/<skill-name>/SKILL.md`，供多 Agent 共同发现和使用，不在 `.claude/skills/`、`.codex/skills/`、`.gemini/skills/` 间维护多份拷贝。
+- **分层与篇幅**：子目录只有在需要专属约定时才创建 `AGENTS.md`，只补充局部约定，不重复根规则；根目录 `AGENTS.md` 控制在 150 行以内，因为每次会话都会被各 Agent 完整加载。
 
 ## 和全局配置的分工
 
 | 位置 | 放什么 |
 | --- | --- |
-| `~/.claude/rules/` | 跨项目通用的编码规范：风格、测试、安全、git |
-| 项目文档（本规范） | 这个项目的事实、约定、进度、决策 |
-| Claude memory | 关于你个人的偏好和反馈，不放项目进度 |
+| 全局用户规则（按机器维护） | 跨项目通用的编码与协作底线：风格、测试、安全、无 AI 署名等 |
+| 项目文档（本规范 `AGENTS.md` + `docs/`） | 这个项目的事实、约定、进度、决策 |
+| Agent 记忆（各工具内置 memory） | 个人习惯与历史反馈，不放项目进度和架构事实 |
 
-两者冲突时以项目文档为准。`~/.claude/rules/` 是 Claude Code 的官方机制（无 `paths:` 作用域的规则在会话启动时自动加载），按机器各自维护，不进本仓库；本仓库的唯一信息源是 GitHub 上的 `coding-standard` 仓库，各台机器通过 clone/pull 同步。
+两者冲突时一律以项目 `AGENTS.md` 为准。多 Agent 机器上的全局用户规则入口分别为：
+
+- **Claude Code**：`~/.claude/CLAUDE.md` 与 `~/.claude/rules/*.md`（无 `paths:` 作用域的规则在会话启动时自动加载）
+- **Codex**：`~/.codex/AGENTS.md`
+- **Antigravity / Gemini**：`~/.gemini/GEMINI.md`
+
+建议在个人机器上把跨项目通用规则集中维护在一处（如 `~/.config/agent-rules/`），再通过软链接或简短引用接到各 Agent 的全局入口，避免三端规则漂移。全局配置按机器各自维护，不进本仓库；本规范的唯一信息源是 GitHub 上的 `coding-standard` 仓库，各台机器通过 clone/pull 同步。
