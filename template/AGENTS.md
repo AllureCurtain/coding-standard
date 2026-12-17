@@ -39,7 +39,7 @@ Issue-driven, one PR per minimal feature; once `main` exists, all task developme
 ### Worktree flow
 
 - During repository bootstrap, a dedicated bootstrap branch may be used for the initial repository and documentation setup. It still follows the branch naming policy below. Once `main` exists, all task work happens in worktrees.
-- One worktree per task, for example: `git worktree add .worktrees/wallet-holds -b feat/wallet-holds`, with `.worktrees/` in .gitignore. Use a slash-free task slug for the worktree directory; the branch name keeps its `/`.
+- One worktree per task — run `./scripts/new-worktree.sh <type>/<slug>` (or `git worktree add .worktrees/<slug> -b <type>/<slug>`), with `.worktrees/` in `.gitignore`. Use a slash-free task slug for the worktree directory; the branch name keeps its `/`.
 - Always create worktrees from the latest `main` (pull first). Never commit directly on main.
 - New worktrees do not carry ignored `.env` files or dependencies; copy/link root `.env` and install dependencies before running checks.
 - After a PR merges, remove its worktree and sync local and remote `main` to the latest.
@@ -55,12 +55,23 @@ Issue-driven, one PR per minimal feature; once `main` exists, all task developme
 - Keep issue numbers out of branch names; link the issue from the PR title or body with `Closes #123` or `Refs #123`.
 - Examples: `chore/documentation-standard`, `feat/wallet-holds`, `fix/append-lock`, `docs/branch-naming`.
 
+### Commit messages
+
+- Follow Conventional Commits: `<type>[(scope)]: <summary>`.
+- Reuse the branch-naming types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, and `perf`.
+- Optional `scope` uses lowercase ASCII (e.g. `feat(auth): add token refresh`).
+- Write `<summary>` in imperative, lowercase English, ≤ 72 characters, with no trailing period.
+- Mark breaking changes with `!` after type/scope (e.g. `feat(api)!: drop legacy v1 token`) and explain migration in a `BREAKING CHANGE:` footer.
+- Keep one logical step per commit so history stays clean after a rebase merge; explain *why* in the body when non-obvious.
+- Never append AI or tool attribution lines (`Co-Authored-By`, `Generated with ...`, session trailers) to commit messages or PR descriptions.
+
 ## Language
 
 Write project documentation, code comments, UI copy, and commit messages in English. A Chinese README variant is optional; all other project documentation remains English.
 
 ## Hard rules
 
+- `AGENTS.md` is the single agent-instruction entry point (for Claude Code, Codex, Antigravity, etc.); never create `CLAUDE.md`, `CLAUDE.local.md`, or duplicate `GEMINI.md` files. Place shared repo skills under `.agents/skills/`.
 - Interface fields are authoritative in the shared contract (`<backend/openapi.yaml>` for cross-language repos, or shared Zod/RPC schemas for same-language TS monorepos); change the contract first, then callers and handlers.
 - Database changes only through migrations; never edit table structures by hand.
 - Never commit `.env`; new environment variables update `.env.example` in the same change.
