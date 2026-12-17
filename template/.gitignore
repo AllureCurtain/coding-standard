@@ -6,6 +6,13 @@
 # Development worktrees (all task development happens here)
 .worktrees/
 
+# Local machine-only agent overrides (never commit; never create CLAUDE.local.md)
+AGENTS.local.md
+AGENTS.override.md
+
+# OS junk
+.DS_Store
+
 # Dependencies and build output — adjust to the project's stack
 node_modules/
 dist/

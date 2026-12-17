@@ -12,11 +12,15 @@
 
 ## Worktree setup
 
-New git worktrees do not copy gitignored files (`.env`) or installed dependencies. After running `git worktree add .worktrees/<slug> -b <type>/<slug>`, copy or symlink the root `.env` and run the install command before starting services or tests.
+New git worktrees do not copy gitignored files (`.env`) or installed dependencies. Run `./scripts/new-worktree.sh <type>/<slug>` (which validates the branch name, syncs `main`, creates `.worktrees/<slug>`, and links `.env`), then run the install command before starting services or tests.
 
 ## Branch naming
 
 The branch naming policy lives in the root AGENTS.md ("Branch naming" section) — follow it exactly. Do not duplicate the rules here.
+
+## Commit messages
+
+The commit message policy lives in the root AGENTS.md ("Commit messages" section) — follow it exactly. Do not duplicate the rules here.
 
 ## Environment variables
 
@@ -50,7 +54,7 @@ The full list is in `.env.example`; only the tricky ones are explained here.
 
 Before committing, confirm:
 
-- [ ] Branch name matches the branch naming policy in AGENTS.md, and the PR links its issue in the title or body where applicable
+- [ ] Branch name and commit messages match the policies in AGENTS.md, and the PR links its issue in the title or body where applicable
 - [ ] Lint, type check and all tests pass
 - [ ] Interface changed: contract (OpenAPI or shared schemas), frontend types, frontend and backend all in sync
 - [ ] Table structure changed: a migration exists and can be rolled back
