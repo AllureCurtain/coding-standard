@@ -1,0 +1,90 @@
+name: Git conventions
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conventions:
+    name: conventions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch name
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          if [[ "$ACTOR" == "dependabot[bot]" || "$ACTOR" == "renovate[bot]" ]]; then
+            echo "Skipping branch check for automated actor: $ACTOR"
+            exit 0
+          fi
+
+          BRANCH_RE='^(feat|fix|docs|refactor|test|chore|build|ci|perf)/[a-z0-9]+(-[a-z0-9]+)*$'
+          if [[ ! "$HEAD_REF" =~ $BRANCH_RE ]]; then
+            echo "::error::Invalid branch name '$HEAD_REF'. Expected <type>/<kebab-case-description>."
+            exit 1
+          fi
+
+          desc="${HEAD_REF#*/}"
+          first_seg="${desc%%-*}"
+          if [[ "$first_seg" =~ ^[0-9]+$ ]]; then
+            echo "::error::Branch description '$desc' cannot start with an all-numeric segment ('$first_seg')."
+            exit 1
+          fi
+
+          if [[ "$desc" =~ ^(work|tmp|update)$ ]]; then
+            echo "::error::Branch description '$desc' is too generic; state the outcome instead."
+            exit 1
+          fi
+
+          echo "Branch name OK: $HEAD_REF"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          if [[ "$ACTOR" == "dependabot[bot]" || "$ACTOR" == "renovate[bot]" ]]; then
+            echo "Skipping commit check for automated actor: $ACTOR"
+            exit 0
+          fi
+
+          COMMIT_RE='^(feat|fix|docs|refactor|test|chore|build|ci|perf)(\([a-z0-9]+([-./][a-z0-9]+)*\))?!?: [a-z0-9].*$'
+          failed=0
+
+          while IFS=$'\t' read -r sha subject; do
+            [[ -z "$sha" ]] && continue
+            short="${sha:0:7}"
+
+            if [[ ! "$subject" =~ $COMMIT_RE ]]; then
+              echo "::error::Commit $short invalid subject: '$subject' (expected '<type>[(scope)]: <lowercase summary>')"
+              failed=1
+              continue
+            fi
+
+            if [[ ${#subject} -gt 72 ]]; then
+              echo "::error::Commit $short subject exceeds 72 chars (${#subject}): '$subject'"
+              failed=1
+            fi
+
+            if [[ "$subject" == *. ]]; then
+              echo "::error::Commit $short subject must not end with a period: '$subject'"
+              failed=1
+            fi
+          done < <(git log --no-merges --format='%H%x09%s' "${BASE_SHA}..${HEAD_SHA}")
+
+          if [[ "$failed" -ne 0 ]]; then
+            exit 1
+          fi
+
+          echo "All commit messages OK."
