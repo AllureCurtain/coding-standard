@@ -14,13 +14,30 @@
 
 New git worktrees do not copy gitignored files (`.env`) or installed dependencies. Run `./scripts/new-worktree.sh <type>/<slug>` (which validates the branch name, syncs `main`, creates `.worktrees/<slug>`, and links `.env`), then run the install command before starting services or tests.
 
-## Branch naming
+After a PR merges, clean up the worktree and sync `main`:
 
-The branch naming policy lives in the root AGENTS.md ("Branch naming" section) — follow it exactly. Do not duplicate the rules here.
+```bash
+git worktree remove .worktrees/<slug> && git branch -d <type>/<slug>
+git switch main && git pull --ff-only
+```
 
-## Commit messages
+## Git conventions reference
 
-The commit message policy lives in the root AGENTS.md ("Commit messages" section) — follow it exactly. Do not duplicate the rules here.
+The authoritative branch naming and commit message rules live in the root `AGENTS.md` ("Workflow" section) and are enforced by `.github/workflows/git-conventions.yml`.
+
+Allowed `<type>` prefixes (shared by branch names and commits):
+
+| Type | Meaning | Example |
+| --- | --- | --- |
+| `feat` | New capability | `feat/wallet-holds` · `feat(auth): add token refresh` |
+| `fix` | Bug fix | `fix/append-lock` · `fix(sync): handle empty payload` |
+| `docs` | Documentation only | `docs/branch-naming` · `docs: clarify env setup` |
+| `refactor` | Behavior-preserving restructuring | `refactor/split-store` · `refactor(api): extract router` |
+| `test` | Tests only | `test/retry-policy` · `test(auth): cover expired tokens` |
+| `chore` | Maintenance and housekeeping | `chore/bump-deps` · `chore: remove unused script` |
+| `build` | Build system or dependencies | `build/docker-cache` · `build: upgrade vite` |
+| `ci` | CI workflows and automation | `ci/add-lint-job` · `ci: cache pnpm store` |
+| `perf` | Performance improvement | `perf/batch-queries` · `perf(db): index lookup key` |
 
 ## Environment variables
 

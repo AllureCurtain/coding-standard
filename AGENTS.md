@@ -23,6 +23,6 @@ Follow the rules defined in `STANDARD.md` and `template/AGENTS.md`:
 
 - `AGENTS.md` is the single agent-instruction entry point; never create `CLAUDE.md`, `CLAUDE.local.md`, or duplicate `GEMINI.md` files.
 - Keep `STANDARD.md`, `GITHUB-SETUP.md`, `README.md`, and `template/` in sync: when changing a rule (such as branch naming, commit format, worktree scripts, or CI jobs), update both the standard prose and the corresponding template files in the same PR.
-- Keep `template/AGENTS.md` strictly under 150 lines and agent-neutral (never hardcode a single agent's proprietary workflow as mandatory).
+- Keep `template/AGENTS.md` concise (target ≤ 80 lines, hard cap 150 lines) and agent-neutral (never hardcode a single agent's proprietary workflow as mandatory).
 - Keep all template content in English and free of machine-specific paths, usernames, hostnames, or IPs.
 - Keep `.github/workflows/git-conventions.yml` identical to `template/.github/workflows/git-conventions.yml`.
