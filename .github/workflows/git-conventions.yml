@@ -60,6 +60,7 @@ jobs:
           fi
 
           COMMIT_RE='^(feat|fix|docs|refactor|test|chore|build|ci|perf)(\([a-z0-9]+([-./][a-z0-9]+)*\))?!?: [a-z0-9].*$'
+          AI_ATTR_RE='(^[[:space:]]*Co-Authored-By:.*\b(claude|anthropic|openai|codex|gemini|antigravity|cursor|copilot|chatgpt|gpt-[0-9]|noreply@anthropic\.com|noreply@openai\.com|noreply@google\.com)|generated[[:space:]]+(with|by)[[:space:]]+(\[)?(claude|codex|gemini|antigravity|cursor|copilot|chatgpt)|^[[:space:]]*(claude|codex|gemini|antigravity)-session:)'
           failed=0
 
           while IFS=$'\t' read -r sha subject; do
@@ -79,6 +80,12 @@ jobs:
 
             if [[ "$subject" == *. ]]; then
               echo "::error::Commit $short subject must not end with a period: '$subject'"
+              failed=1
+            fi
+
+            body="$(git log -1 --format='%B' "$sha")"
+            if attr_line="$(printf '%s\n' "$body" | grep -Eim1 "$AI_ATTR_RE" || true)"; [[ -n "$attr_line" ]]; then
+              echo "::error::Commit $short contains prohibited AI attribution line: '$attr_line'"
               failed=1
             fi
           done < <(git log --no-merges --format='%H%x09%s' "${BASE_SHA}..${HEAD_SHA}")
