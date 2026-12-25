@@ -42,7 +42,7 @@
 | 设计 token | 样式入口或 token 文件（如 `frontend/src/styles/tokens.css`、Tailwind `@theme` 或 `tokens.ts`） | `DESIGN.md` 写使用规则，并链接到对应文件 |
 | 环境变量 | `.env.example` | `development.md` 说明含义 |
 | 完整命令 | `docs/development.md` | `AGENTS.md` 只列 4 到 6 个最常用的 |
-| 分支命名、提交信息、worktree 流程 | 项目根 `AGENTS.md` | `development.md` 等只引用，不重复规则正文 |
+| 分支命名、提交信息、worktree 流程 | 项目根 `AGENTS.md`（规则与正则）；`docs/development.md`（前缀释义表与示例） | 不在两处重复规则正文 |
 | 当前进度 | `TODO.md` | 不写进各 agent 的 memory |
 
 ## TODO.md 规则
@@ -86,7 +86,7 @@
 
 ### 分支命名
 
-规则的完整正文以 `template/AGENTS.md` 的 "Branch naming" 一节为准（进入项目后唯一来源是项目自己的根 AGENTS.md）。要点：
+规则的完整正文以 `template/AGENTS.md` 的 "Workflow" 一节为准（进入项目后唯一来源是项目自己的根 `AGENTS.md`，前缀释义表与示例放 `docs/development.md`）。要点：
 
 - 一律小写 ASCII，格式 `<type>/<kebab-case-description>`，type 限 `feat`、`fix`、`docs`、`refactor`、`test`、`chore`、`build`、`ci`、`perf`。
 - 描述写清楚交付结果，不用 `work`、`tmp`、`update` 之类无信息量的名称；issue 编号不写进分支名，用 `Closes #123` / `Refs #123` 关联。
@@ -94,14 +94,14 @@
 
 ### 提交信息（Commit messages）
 
-规则的完整正文以 `template/AGENTS.md` 的 "Commit messages" 一节为准（进入项目后唯一来源是项目自己的根 `AGENTS.md`）。与默认 `rebase merge` 配套，每个 commit 都会直接进入 `main` 历史，要点：
+规则的完整正文以 `template/AGENTS.md` 的 "Workflow" 一节为准（进入项目后唯一来源是项目自己的根 `AGENTS.md`）。与默认 `rebase merge` 配套，每个 commit 都会直接进入 `main` 历史，要点：
 
 - 采用极简 Conventional Commits：`<type>[(scope)]: <summary>`，type 与分支命名共用同一套 9 个前缀（`feat`、`fix`、`docs`、`refactor`、`test`、`chore`、`build`、`ci`、`perf`），不维护两套词表。
 - 可选 `scope` 用小写 ASCII（如 `feat(auth): add token refresh`）；`summary` 用英文祈使句小写开头、≤ 72 字符、末尾不加句号。
 - 破坏性变更在 type/scope 后加 `!`（如 `feat(api)!: ...`），并在正文中用 `BREAKING CHANGE:` 脚注说明迁移方式。
 - 一个 commit 只做一处逻辑变更；改动原因不言自明时无需正文，否则在正文解释 *why*。
 - 提交信息与 PR 正文不附带任何 AI 或工具署名行（`Co-Authored-By`、`Generated with ...`、session trailer 等）。
-- `template/.github/workflows/git-conventions.yml` 提供零第三方依赖的 PR 自动化检查，开箱校验分支名与提交信息。
+- `template/.github/workflows/git-conventions.yml` 提供零第三方依赖的 PR 自动化检查，开箱校验分支名、提交标题格式与提交正文无 AI 署名。
 
 ## 版本与发布（按需）
 
@@ -143,22 +143,27 @@
 - **Codex**：原生按仓库根目录到当前工作目录的层级加载 `AGENTS.md`；本机临时覆盖支持 `AGENTS.override.md`（已加入 `.gitignore`）。
 - **Claude Code**：原生读取 `AGENTS.md`（需 ≥ 2.1.281），但前提是项目目录链中不存在 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`——三者任一存在都会阻断 `AGENTS.md` 加载，因此仓库内绝不创建这些文件（用户级的 `~/.claude/CLAUDE.md` 不受影响）。
 - **Antigravity（及 Gemini 系工具）**：原生读取 `AGENTS.md`。如某个旧工具链强制要求 `GEMINI.md`，**不得复制规则正文**，只放 1–2 行薄指针（例如 `Follow AGENTS.md in this directory.`），保持 `AGENTS.md` 为唯一信息源。
-- **仓库内共享 Skill**：项目自带的可复用 Agent Skill 统一放在 `.agents/skills/<skill-name>/SKILL.md`，供多 Agent 共同发现和使用，不在 `.claude/skills/`、`.codex/skills/`、`.gemini/skills/` 间维护多份拷贝。
-- **分层与篇幅**：子目录只有在需要专属约定时才创建 `AGENTS.md`，只补充局部约定，不重复根规则；根目录 `AGENTS.md` 控制在 150 行以内，因为每次会话都会被各 Agent 完整加载。
+- **仓库内共享 Skill**：项目自带的多步或特定场景流程（超过约 15 行，例如发版、数据库迁移、视觉验收、多平台打包）一律下沉到 `.agents/skills/<skill-name>/SKILL.md` 按需加载，供多 Agent 共同发现和使用，不塞进常驻 `AGENTS.md`，也不在 `.claude/skills/`、`.codex/skills/`、`.gemini/skills/` 间维护多份拷贝。
+- **分层、篇幅与按需阅读**：子目录只有在需要专属约定时才创建 `AGENTS.md`，只补充局部约定，不重复根规则；根目录 `AGENTS.md` **推荐控制在 80 行以内（硬上限 150 行）**，优先用代码、类型、linter、测试和 CI 代替长散文规则；并在 `AGENTS.md` 中明确**按需翻阅 `docs/` 与 `DESIGN.md`**（不要每次开局预读全部文档）。
 
 ## 和全局配置的分工
 
 | 位置 | 放什么 |
 | --- | --- |
-| 全局用户规则（按机器维护） | 跨项目通用的编码与协作底线：风格、测试、安全、无 AI 署名等 |
+| 全局用户规则（按机器维护） | 跨项目通用的极简底线：无 AI 署名、工具/浏览器路由、不可逆操作确认（不塞具体代码仓流程，以免污染非代码会话） |
+| 全局共享 Skills（按机器维护） | 跨项目可复用技能，唯一真相源统一放在 `~/.agents/skills/` |
+| 全局 Git Hooks（按机器维护） | 跨所有 Agent 的机械防呆门禁（如拦截 AI 署名、在 worktree 仓拦截 `main` 直提） |
 | 项目文档（本规范 `AGENTS.md` + `docs/`） | 这个项目的事实、约定、进度、决策 |
 | Agent 记忆（各工具内置 memory） | 个人习惯与历史反馈，不放项目进度和架构事实 |
 
-两者冲突时一律以项目 `AGENTS.md` 为准。多 Agent 机器上的全局用户规则入口分别为：
+两者冲突时一律以项目 `AGENTS.md` 为准。多 Agent 机器上的三层全局配置推荐统一收敛、避免副本漂移：
 
-- **Claude Code**：`~/.claude/CLAUDE.md` 与 `~/.claude/rules/*.md`（无 `paths:` 作用域的规则在会话启动时自动加载）
-- **Codex**：`~/.codex/AGENTS.md`
-- **Antigravity**：`~/.gemini/config/plugins/<name>/rules/AGENTS.md`（全局配置根目录为 `~/.gemini/config/`，插件默认自动启用）
-- **Gemini CLI（如单独使用）**：`~/.gemini/GEMINI.md`
+1. **全局规则（Rules）**：集中维护在一处（如 `~/.config/agent-rules/global.md`），再软链接到各 Agent 全局入口：
+   - **Claude Code**：`~/.claude/CLAUDE.md` 与 `~/.claude/rules/*.md`（无 `paths:` 作用域的规则在会话启动时自动加载）
+   - **Codex**：`~/.codex/AGENTS.md`
+   - **Antigravity**：`~/.gemini/config/plugins/<name>/rules/AGENTS.md`（全局配置根目录为 `~/.gemini/config/`，插件默认自动启用）
+   - **Gemini CLI（如单独使用）**：`~/.gemini/GEMINI.md`
+2. **全局技能（Skills）**：所有跨 Agent 通用技能以 `~/.agents/skills/` 为唯一真相源（Codex、Antigravity、Gemini CLI 原生共同发现）。若需让仅读取 `~/.gemini/config/skills/` 的客户端（如 `Gemini.app`）也使用其中部分技能，可按需从 `~/.gemini/config/skills/<name>` 软链指向 `~/.agents/skills/<name>`（注意跳过会引发自调用循环的派发类技能）。
+3. **全局 Git Hooks**：通过 `git config --global core.hooksPath ~/.config/agent-hooks/git` 启用跨 Agent 通用钩子（如 `commit-msg` 拦截 AI 署名、`pre-commit` 在启用 worktree 规范的仓库拦截 `main` 直提），并在脚本末尾链式调用各仓库自带的 `.git/hooks/<name>` 保持兼容。
 
-建议在个人机器上把跨项目通用规则集中维护在一处（如 `~/.config/agent-rules/global.md`），再通过软链接分别接到各 Agent 的全局入口，避免三端规则漂移。全局配置按机器各自维护，不进本仓库；本规范的唯一信息源是 GitHub 上的 `coding-standard` 仓库，各台机器通过 clone/pull 同步。
+全局配置按机器各自维护，不进本仓库；本规范的唯一信息源是 GitHub 上的 `coding-standard` 仓库，各台机器通过 clone/pull 同步。
